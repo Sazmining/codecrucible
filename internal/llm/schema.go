@@ -170,12 +170,13 @@ func AuditSchema() *json.RawMessage {
 	return &schema
 }
 
-// AuditSchemaExistingClaims constrains a legacy audit to its supplied claims.
-// The runtime also enforces this for providers that ignore JSON Schema limits.
+// AuditSchemaExistingClaims asks a legacy audit to judge only its supplied claims.
+// The limit is stated in words because Anthropic's native structured output
+// rejects maxItems with a 400. The runtime excludes any additions returned.
 func AuditSchemaExistingClaims() *json.RawMessage {
 	schema := strings.Replace(auditSchemaJSON,
 		`"description": "Additional findings discovered during the deep CWE analysis",`,
-		`"description": "Must be empty. This audit validates existing claims only.", "maxItems": 0,`, 1)
+		`"description": "Must be empty. This audit validates existing claims only.",`, 1)
 	raw := json.RawMessage(schema)
 	return &raw
 }

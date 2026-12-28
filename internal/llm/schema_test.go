@@ -160,3 +160,20 @@ func TestContextRequestsArePartOfOnlyTheV3AuditContract(t *testing.T) {
 		}
 	}
 }
+
+// Anthropic's native structured output answers a schema that uses any of these
+// keywords with a 400, which leaves every finding of the scan unaudited.
+func TestSchemasAvoidKeywordsAnthropicRejects(t *testing.T) {
+	unsupported := []string{"maxItems", "uniqueItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "oneOf", "not"}
+	for name, raw := range map[string]*json.RawMessage{
+		"analysis": SecurityAnalysisSchema(), "analysis v3": SecurityAnalysisSchemaV3(), "feature detection": FeatureDetectionSchema(),
+		"audit": AuditSchema(), "audit existing claims": AuditSchemaExistingClaims(), "audit v2": AuditSchemaV2(), "audit v3": AuditSchemaV3(),
+		"duplicates v3": DuplicateSchemaV3(),
+	} {
+		for _, keyword := range unsupported {
+			if strings.Contains(string(*raw), `"`+keyword+`":`) {
+				t.Errorf("%s schema uses %s", name, keyword)
+			}
+		}
+	}
+}
