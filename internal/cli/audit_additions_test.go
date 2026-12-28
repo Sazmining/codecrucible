@@ -45,7 +45,7 @@ func TestAuditAdditionPolicyPreservesCandidateLineage(t *testing.T) {
 				t.Fatal(err)
 			}
 			client := auditClientFunc(func(_ context.Context, req llm.ChatRequest) (*llm.ChatResponse, error) {
-				if limited := strings.Contains(string(*req.ResponseSchema), `"maxItems": 0`); limited == tc.allowed {
+				if limited := strings.Contains(string(*req.ResponseSchema), "Must be empty. This audit validates existing claims only."); limited == tc.allowed {
 					t.Fatalf("schema limit=%v, allowed=%v", limited, tc.allowed)
 				}
 				var verdicts []AuditedFinding
@@ -124,7 +124,7 @@ func TestDefaultAuditCannotAddFindings(t *testing.T) {
 			calls := 0
 			client := auditClientFunc(func(_ context.Context, req llm.ChatRequest) (*llm.ChatResponse, error) {
 				calls++
-				if limited := strings.Contains(string(*req.ResponseSchema), `"maxItems": 0`); limited == tc.allowed {
+				if limited := strings.Contains(string(*req.ResponseSchema), "Must be empty. This audit validates existing claims only."); limited == tc.allowed {
 					t.Fatalf("schema limit=%v with additions allowed=%v", limited, tc.allowed)
 				}
 				extra := NewFinding{Issue: "Extra", FilePath: "a.go", StartLine: 1, Severity: 8, Confidence: .9}
